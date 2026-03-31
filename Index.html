@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="sys-title-tag">SistemaGestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f19;--bg2:#111827;--bg3:#1a2235;--bg4:#243045;--bg5:#2d3a52;
+  --border:#1e2d45;--border2:#2d3f5e;
+  --text:#e2e8f5;--text2:#8fa3c0;--text3:#4a6080;
+  --accent:#3b82f6;--accent2:#2563eb;--accent3:#1d4ed8;
+  --green:#22c55e;--red:#ef4444;--orange:#f59e0b;--purple:#a855f7;--cyan:#06b6d4;
+  --gold:#fbbf24;
+  --radius:8px;--radius2:14px;--shadow:0 20px 60px rgba(0,0,0,.6);
+  --sys-color:#3b82f6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden;}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;}
+
+/* ===== LOGIN ===== */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;}
+.login-bg{position:absolute;inset:0;overflow:hidden;}
+.login-bg::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,.15) 0%,transparent 70%);top:-100px;left:-100px;animation:pulse 6s ease-in-out infinite;}
+.login-bg::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(168,85,247,.1) 0%,transparent 70%);bottom:-50px;right:-50px;animation:pulse 8s ease-in-out infinite reverse;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.login-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.3;}
+.login-card{background:rgba(17,24,39,.95);border:1px solid var(--border2);border-radius:20px;padding:48px 40px;width:100%;max-width:400px;position:relative;backdrop-filter:blur(20px);box-shadow:var(--shadow),0 0 0 1px rgba(59,130,246,.1);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo-icon{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--accent2),var(--purple));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px;font-weight:800;color:#fff;font-family:'Syne',sans-serif;box-shadow:0 8px 24px rgba(59,130,246,.4);}
+.login-logo img{width:64px;height:64px;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px rgba(59,130,246,.4);}
+.login-sys-name{font-size:22px;font-weight:800;letter-spacing:-0.5px;}
+.login-sys-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.login-form{display:flex;flex-direction:column;gap:16px;}
+.login-field{display:flex;flex-direction:column;gap:6px;}
+.login-field label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;}
+.login-input{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:11px 14px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;transition:all .2s;width:100%;}
+.login-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+.login-btn{background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;border:none;border-radius:var(--radius);padding:13px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.5px;box-shadow:0 4px 16px rgba(59,130,246,.3);}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(59,130,246,.4);}
+.login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--red);text-align:center;display:none;}
+.login-error.show{display:block;}
+
+/* ===== APP SHELL ===== */
+#app{display:none;height:100vh;flex-direction:column;}
+#app.visible{display:flex;}
+
+/* TOPBAR */
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;z-index:50;}
+.topbar-logo{display:flex;align-items:center;gap:10px;min-width:220px;}
+.topbar-logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;overflow:hidden;}
+.topbar-logo-icon img{width:100%;height:100%;object-fit:cover;}
+.topbar-sys-name{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-sep{flex:1;}
+.topbar-user{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;border:1px solid var(--border);}
+.topbar-user:hover{background:var(--bg4);}
+.topbar-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--purple));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.topbar-username{font-size:12px;font-weight:600;}
+.topbar-role{font-size:10px;color:var(--text2);}
+.logout-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:4px;margin-left:4px;}
+.logout-btn:hover{color:var(--red);}
+
+/* BODY LAYOUT */
+#body-layout{flex:1;display:flex;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .25s;overflow:hidden;}
+#sidebar.collapsed{width:52px;min-width:52px;}
+.sidebar-toggle{display:flex;align-items:center;justify-content:flex-end;padding:8px 12px;border-bottom:1px solid var(--border);}
+.sb-toggle-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:4px 6px;border-radius:var(--radius);}
+.sb-toggle-btn:hover{background:var(--bg3);color:var(--text);}
+.sidebar-nav{flex:1;padding:8px 0;overflow-y:auto;overflow-x:hidden;}
+.nav-grp{padding:6px 10px 2px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-left:3px solid transparent;color:var(--text2);font-size:13px;font-weight:500;white-space:nowrap;transition:all .15s;overflow:hidden;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:rgba(59,130,246,.12);border-left-color:var(--accent);color:var(--accent);}
+.nav-icon{font-size:16px;min-width:20px;text-align:center;flex-shrink:0;}
+.nav-label{overflow:hidden;text-overflow:ellipsis;}
+#sidebar.collapsed .nav-label,.#sidebar.collapsed .nav-grp{display:none;}
+#sidebar.collapsed .nav-item{justify-content:center;padding:10px;}
+
+/* MAIN */
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+#page-header{padding:20px 24px 0;flex-shrink:0;}
+#page-header h2{font-size:20px;font-weight:800;}
+#page-header p{font-size:13px;color:var(--text2);margin-top:2px;}
+#content{padding:20px 24px 32px;flex:1;}
+
+/* PAGES */
+.page{display:none;animation:pgIn .18s ease;}
+.page.active{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);border:none;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--accent2);color:#fff;}
+.btn-primary:hover{background:var(--accent);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+.btn-danger:hover{background:rgba(239,68,68,.22);}
+.btn-success{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25);}
+.btn-success:hover{background:rgba(34,197,94,.22);}
+.btn-warning{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.btn-warning:hover{background:rgba(245,158,11,.22);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;margin-bottom:16px;}
+.card-sm{padding:14px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px;flex-wrap:wrap;}
+.card-title{font-size:14px;font-weight:700;}
+.card-sub{font-size:12px;color:var(--text2);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:rgba(59,130,246,.15);color:#60a5fa;}
+.badge-green{background:rgba(34,197,94,.15);color:#4ade80;}
+.badge-orange{background:rgba(245,158,11,.15);color:#fbbf24;}
+.badge-red{background:rgba(239,68,68,.15);color:#f87171;}
+.badge-purple{background:rgba(168,85,247,.15);color:#c084fc;}
+.badge-cyan{background:rgba(6,182,212,.15);color:#22d3ee;}
+.badge-gray{background:var(--bg3);color:var(--text2);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--bg3);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.td-actions{white-space:nowrap;display:flex;gap:4px;align-items:center;}
+
+/* FORMS */
+.form-grid{display:grid;gap:14px;}
+.fg2{grid-template-columns:1fr 1fr;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+.fg4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+label.fl{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.3px;text-transform:uppercase;}
+.fc{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;width:100%;transition:border .15s;}
+.fc:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(59,130,246,.12);}
+.fc option{background:var(--bg3);}
+textarea.fc{resize:vertical;min-height:70px;}
+.select-add{display:flex;gap:6px;}
+.select-add .fc{flex:1;}
+.add-btn{padding:0 12px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius);color:var(--accent);cursor:pointer;font-size:20px;line-height:1;transition:all .15s;flex-shrink:0;}
+.add-btn:hover{background:var(--bg5);border-color:var(--accent);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);width:92%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow);}
+.modal-lg{max-width:860px;}
+.modal-sm{max-width:420px;}
+.modal-xs{max-width:360px;}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-head h3{font-size:15px;font-weight:700;}
+.modal-x{background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px;line-height:1;padding:2px;}
+.modal-x:hover{color:var(--text);}
+.modal-body{padding:22px;overflow-y:auto;flex:1;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:18px;gap:0;}
+.tab{padding:9px 16px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* OFICINAS GRID */
+.oficinas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:16px;}
+.oficina-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;transition:border-color .15s;}
+.oficina-card:hover{border-color:var(--border2);}
+.oficina-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;background:var(--bg3);}
+.oficina-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;}
+.oficina-badge{background:rgba(59,130,246,.2);color:var(--accent);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;}
+.oficina-actions{display:flex;gap:4px;}
+.icon-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;border-radius:6px;font-size:14px;transition:all .15s;}
+.icon-btn:hover{background:var(--bg4);color:var(--text);}
+.icon-btn.del:hover{color:var(--red);}
+.oficina-body{padding:12px 16px;}
+.personal-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;margin:3px;transition:all .15s;}
+.personal-chip:hover{border-color:var(--border2);}
+.chip-name{font-weight:500;}
+.chip-jer{color:var(--text3);font-size:10px;}
+.chip-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;line-height:1;}
+.chip-del:hover{color:var(--red);}
+.oficina-empty{font-size:12px;color:var(--text3);font-style:italic;padding:4px 0;}
+.add-to-oficina{display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--border);margin-top:10px;}
+.add-to-oficina select{flex:1;}
+
+/* CONFIRM DANGER */
+.danger-box{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.22);border-radius:var(--radius2);padding:16px;margin-top:6px;}
+.danger-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:8px;}
+.confirm-input{background:var(--bg3);border:2px solid rgba(239,68,68,.35);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;width:100%;margin-top:8px;}
+.confirm-input:focus{outline:none;border-color:var(--red);}
+
+/* CONFIG SECTION */
+.config-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:16px;overflow:hidden;}
+.config-section-head{padding:14px 18px;background:var(--bg3);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.config-section-title{font-size:13px;font-weight:700;}
+.config-section-body{padding:14px 18px;}
+.catalog-list{display:flex;flex-wrap:wrap;gap:6px;}
+.catalog-item{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;}
+.catalog-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;}
+.catalog-del:hover{color:var(--red);}
+.catalog-add-row{display:flex;gap:8px;margin-top:10px;}
+.catalog-add-row input{flex:1;}
+
+/* IDENTITY */
+.identity-preview{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg3);border-radius:var(--radius2);margin-bottom:16px;border:1px solid var(--border2);}
+.identity-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--purple));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;font-family:'Syne',sans-serif;overflow:hidden;flex-shrink:0;}
+.identity-icon img{width:100%;height:100%;object-fit:cover;}
+
+/* USERS */
+.role-selector{display:flex;gap:8px;flex-wrap:wrap;}
+.role-opt{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;}
+.role-opt.selected{border-color:var(--accent);background:rgba(59,130,246,.1);color:var(--accent);}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;gap:8px;}
+.toggle{position:relative;width:38px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggler{position:absolute;cursor:pointer;inset:0;background:var(--bg4);border-radius:22px;transition:.2s;}
+.toggler::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--text3);border-radius:50%;transition:.2s;}
+.toggle input:checked+.toggler{background:var(--accent2);}
+.toggle input:checked+.toggler::before{transform:translateX(16px);background:#fff;}
+
+/* PERMS GRID */
+.perms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.perm-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border-radius:var(--radius);font-size:12px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border2);}
+
+/* FILE DROP */
+.file-drop{border:2px dashed var(--border2);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:all .15s;}
+.file-drop:hover,.file-drop.drag{border-color:var(--accent);background:rgba(59,130,246,.04);}
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.file-item{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:var(--radius);padding:7px 12px;font-size:12px;}
+.file-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-rm{background:none;border:none;color:var(--text3);cursor:pointer;}
+.file-rm:hover{color:var(--red);}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.filter-bar .fc{flex:1;min-width:160px;max-width:240px;}
+.search-fc{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 12px 8px 34px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;flex:1;min-width:180px;max-width:280px;}
+.search-fc:focus{outline:none;border-color:var(--accent);}
+.search-wrap{position:relative;}
+.search-wrap::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;}
+
+@media(max-width:768px){
+  #sidebar{width:52px;min-width:52px;}
+  #sidebar .nav-label,#sidebar .nav-grp{display:none;}
+  .fg2,.fg3,.fg4{grid-template-columns:1fr;}
+  .oficinas-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="login-bg"><div class="login-grid"></div></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div id="login-logo-icon" class="login-logo-icon">SG</div>
+      <div class="login-sys-name" id="login-sys-name">SistemaGestión</div>
+      <div class="login-sys-sub">Gestión de Personal</div>
+    </div>
+    <div class="login-form">
+      <div class="login-field">
+        <label>Usuario</label>
+        <input type="text" class="login-input" id="login-user" placeholder="Ingresá tu usuario" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>Contraseña</label>
+        <input type="password" class="login-input" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="login-error" id="login-error">Usuario o contraseña incorrectos</div>
+      <button class="login-btn" onclick="doLogin()">INGRESAR AL SISTEMA →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon" id="topbar-logo-icon">SG</div>
+      <div class="topbar-sys-name" id="topbar-sys-name">SistemaGestión</div>
+    </div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbar-avatar">?</div>
+      <div>
+        <div class="topbar-username" id="topbar-username">—</div>
+        <div class="topbar-role" id="topbar-role">—</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Cerrar sesión">⏻</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div id="body-layout">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sidebar-toggle">
+        <button class="sb-toggle-btn" onclick="toggleSidebar()">☰</button>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-grp">Principal</div>
+        <div class="nav-item active" onclick="navigate('personal')"><span class="nav-icon">👥</span><span class="nav-label">Nómina / Oficinas</span></div>
+        <div class="nav-item" onclick="navigate('recargos')"><span class="nav-icon">📋</span><span class="nav-label">Recargos</span></div>
+        <div class="nav-grp">Sistema</div>
+        <div class="nav-item" onclick="navigate('configuracion')"><span class="nav-icon">⚙️</span><span class="nav-label">Configuración</span></div>
+      </nav>
+    </div>
+
+    <!-- MAIN -->
+    <div id="main">
+      <div id="page-header">
+        <h2 id="ph-title">Nómina de Personal</h2>
+        <p id="ph-sub">Gestión de agentes y oficinas</p>
+      </div>
+      <div id="content">
+
+        <!-- ===== PERSONAL / OFICINAS ===== -->
+        <div class="page active" id="page-personal">
+          <div class="tabs" id="personal-tabs">
+            <div class="tab active" onclick="switchPersonalTab('oficinas')">🏢 Por Oficinas</div>
+            <div class="tab" onclick="switchPersonalTab('lista')">📄 Lista General</div>
+          </div>
+
+          <!-- TAB OFICINAS -->
+          <div class="tab-panel active" id="pt-oficinas">
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openModalOficina()">+ Nueva Oficina</button>
+              <button class="btn btn-ghost btn-sm" onclick="openModalPersonal()">+ Agregar Personal</button>
+              <button class="btn btn-ghost btn-sm" onclick="reporteOficinas()">📄 Reporte Oficinas</button>
+            </div>
+            <div class="oficinas-grid" id="oficinas-grid"></div>
+            <div id="oficinas-empty" style="display:none;text-align:center;padding:48px;color:var(--text2);">
+              <div style="font-size:36px;margin-bottom:12px;">🏢</div>
+              <p>No hay oficinas creadas. Hacé clic en "Nueva Oficina" para comenzar.</p>
+            </div>
+          </div>
+
+          <!-- TAB LISTA GENERAL -->
+          <div class="tab-panel" id="pt-lista">
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+              <div class="search-wrap">
+                <input class="search-fc" type="text" placeholder="Buscar personal..." id="search-personal" oninput="renderListaGeneral()">
+              </div>
+              <select class="fc" style="width:160px;" id="filter-oficina-lista" onchange="renderListaGeneral()">
+                <option value="">Todas las oficinas</option>
+              </select>
+              <select class="fc" style="width:140px;" id="filter-sexo-lista" onchange="renderListaGeneral()">
+                <option value="">Todos (sexo)</option>
+                <option>Masculino</option>
+                <option>Femenino</option>
+                <option>Otro</option>
+              </select>
+              <div style="flex:1;"></div>
+              <button class="btn btn-ghost btn-sm" onclick="openExportPersonal()">📄 Exportar</button>
+              <button class="btn btn-primary btn-sm" onclick="openModalPersonal()">+ Agregar</button>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr>
+                    <th>Nº</th><th>Apellido y Nombre</th><th>Jerarquía</th><th>DNI</th>
+                    <th>Sexo</th><th>Función</th><th>Edad</th><th>Oficina</th><th>Acciones</th>
+                  </tr></thead>
+                  <tbody id="tabla-personal"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== RECARGOS ===== -->
+        <div class="page" id="page-recargos">
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+            <div class="search-wrap">
+              <input class="search-fc" type="text" placeholder="Buscar recargo..." id="search-recargos" oninput="renderRecargos()">
+            </div>
+            <select class="fc" style="width:150px;" id="filter-tipo-recargo" onchange="renderRecargos()">
+              <option value="">Todos los tipos</option>
+            </select>
+            <select class="fc" style="width:150px;" id="filter-oficina-recargo" onchange="renderRecargos()">
+              <option value="">Todas las oficinas</option>
+            </select>
+            <input type="month" class="fc" style="width:160px;" id="filter-mes-recargo" onchange="renderRecargos()">
+            <div style="flex:1;"></div>
+            <button class="btn btn-ghost btn-sm" onclick="exportarRecargos()">📄 Exportar</button>
+            <button class="btn btn-primary btn-sm" onclick="openModalRecargo()">+ Nuevo Recargo</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th>Fecha</th><th>Hora</th><th>Tipo</th><th>Oficina</th><th>Personal Designado</th><th>Acciones</th>
+                </tr></thead>
+                <tbody id="tabla-recargos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CONFIGURACION ===== -->
+        <div class="page" id="page-configuracion">
+          <div class="tabs" id="config-tabs">
+            <div class="tab active" onclick="switchConfigTab('identidad')">🎨 Sistema</div>
+            <div class="tab" onclick="switchConfigTab('catalogos')">📋 Catálogos</div>
+            <div class="tab" onclick="switchConfigTab('usuarios')">👤 Usuarios</div>
+            <div class="tab" onclick="switchConfigTab('roles')">🛡️ Roles</div>
+          </div>
+
+          <!-- IDENTIDAD -->
+          <div class="tab-panel active" id="cfg-identidad">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Identidad del sistema</span></div>
+              <div class="identity-preview">
+                <div class="identity-icon" id="cfg-preview-icon">SG</div>
+                <div>
+                  <div style="font-size:16px;font-weight:700;" id="cfg-preview-name">SistemaGestión</div>
+                  <div style="font-size:12px;color:var(--text2);">Vista previa del encabezado</div>
+                </div>
+              </div>
+              <div class="form-grid fg2">
+                <div class="form-group">
+                  <label class="fl">Nombre del sistema</label>
+                  <input type="text" class="fc" id="cfg-sys-name" placeholder="SistemaGestión" oninput="previewIdentity()">
+                </div>
+                <div class="form-group">
+                  <label class="fl">Iniciales (si no hay logo)</label>
+                  <input type="text" class="fc" id="cfg-sys-initials" placeholder="SG" maxlength="3" oninput="previewIdentity()">
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:14px;">
+                <label class="fl">Logo (imagen)</label>
+                <div class="file-drop" onclick="document.getElementById('logo-input').click()">
+                  <div style="font-size:22px;margin-bottom:6px;">🖼️</div>
+                  <div style="font-size:12px;font-weight:600;">Subir logotipo</div>
+                  <div style="font-size:11px;color:var(--text2);">PNG, JPG, SVG recomendados</div>
+                  <input type="file" id="logo-input" accept="image/*" style="display:none;" onchange="handleLogo(this)">
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+                <button class="btn btn-success" onclick="saveIdentity()">💾 Guardar cambios</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CATALOGOS -->
+          <div class="tab-panel" id="cfg-catalogos">
+            <div id="catalogs-container"></div>
+          </div>
+
+          <!-- USUARIOS -->
+          <div class="tab-panel" id="cfg-usuarios">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Usuarios del sistema</span>
+                <button class="btn btn-primary btn-sm" onclick="openModalUsuario()">+ Nuevo usuario</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+                  <tbody id="tabla-usuarios"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROLES -->
+          <div class="tab-panel" id="cfg-roles">
+            <div id="roles-container"></div>
+          </div>
+        </div>
+
+      </div><!-- end content -->
+    </div><!-- end main -->
+  </div><!-- end body-layout -->
+</div><!-- end app -->
+
+<!-- ========== MODALS ========== -->
+
+<!-- Oficina -->
+<div class="modal-overlay hidden" id="modal-oficina">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3 id="oficina-modal-title">Nueva Oficina</h3><button class="modal-x" onclick="closeModal('modal-oficina')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="fl">Nombre de la Oficina</label>
+        <input type="text" class="fc" id="oficina-nombre" placeholder="Ej: Oficina Central, Guardia, Patrulla...">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-oficina')">Cancelar</button>
+      <button class="btn btn-success" onclick="guardarOficina()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Personal -->
+<div class="modal-overlay hidden" id="modal-personal">
+  <div class="modal modal-lg">
+    <div class="modal-head"><h3 id="per-modal-title">Nuevo Agente</h3><button class="modal-x" onclick="closeModal('modal-personal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-grid fg2">
+          <div class="form-group">
+            <label class="fl">Apellido y Nombre *</label>
+            <input type="text" class="fc" id="per-nombre" placeholder="GARCÍA, Juan Carlos">
+          </div>
+          <div class="form-group">
+            <label class="fl">DNI Nº *</label>
+            <input type="text" class="fc" id="per-dni" placeholder="28456123">
+          </div>
+        </div>
+        <div class="form-grid fg3">
+          <div class="form-group">
+            <label class="fl">Jerarquía</label>
+            <div class="select-add">
+              <select class="fc" id="per-jerarquia"></select>
+              <button class="add-btn" onclick="quickAddCatalog('jerarquias')">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="fl">Sexo</label>
+            <select class="fc" id="per-sexo">
+              <option value="">Seleccionar</option>
+              <option>Masculino</option>
+              <option>Femenino</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="fl">Función</label>
+            <div class="select-add">
+              <select class="fc" id="per-funcion"></select>
+              <button class="add-btn" onclick="quickAddCatalog('funciones')">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid fg2">
+          <div class="form-group">
+            <label class="fl">Fecha de Nacimiento</label>
+            <input type="date" class="fc" id="per-fnac" oninput="calcEdadPreview()">
+          </div>
+          <div class="form-group">
+            <label class="fl">Edad calculada</label>
+            <div id="edad-preview" style="padding:9px 12px;background:var(--bg3);border-radius:var(--radius);font-size:13px;color:var(--text2);">—</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="fl">Asignar a Oficina</label>
+          <select class="fc" id="per-oficina">
+            <option value="">Sin asignar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="fl">Observaciones</label>
+          <textarea class="fc" id="per-obs" rows="2" placeholder="Observaciones adicionales..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-personal')">Cancelar</button>
+      <button class="btn btn-success" onclick="guardarPersonal()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recargo -->
+<div class="modal-overlay hidden" id="modal-recargo">
+  <div class="modal">
+    <div class="modal-head"><h3 id="rec-modal-title">Nuevo Recargo</h3><button class="modal-x" onclick="closeModal('modal-recargo')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-grid fg2">
+          <div class="form-group">
+            <label class="fl">Fecha *</label>
+            <input type="date" class="fc" id="rec-fecha">
+          </div>
+          <div class="form-group">
+            <label class="fl">Hora</label>
+            <input type="time" class="fc" id="rec-hora">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="fl">Tipo de Recargo</label>
+          <div class="select-add">
+            <select class="fc" id="rec-tipo"></select>
+            <button class="add-btn" onclick="quickAddCatalog('tiposRecargo')">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="fl">Oficina</label>
+          <select class="fc" id="rec-oficina" onchange="refreshRecPersonalSelect()">
+            <option value="">Todas las oficinas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="fl">Personal Designado</label>
+          <select class="fc" id="rec-personal" multiple style="min-height:100px;"></select>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px;">Ctrl+clic para seleccionar varios</div>
+        </div>
+        <div class="form-group">
+          <label class="fl">Observaciones</label>
+          <textarea class="fc" id="rec-obs" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-recargo')">Cancelar</button>
+      <button class="btn btn-success" onclick="guardarRecargo()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Usuario -->
+<div class="modal-overlay hidden" id="modal-usuario">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3 id="usr-modal-title">Nuevo Usuario</h3><button class="modal-x" onclick="closeModal('modal-usuario')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="fl">Usuario *</label><input type="text" class="fc" id="usr-user" placeholder="usuario123"></div>
+        <div class="form-group"><label class="fl">Nombre completo</label><input type="text" class="fc" id="usr-nombre" placeholder="Juan García"></div>
+        <div class="form-group"><label class="fl">Contraseña *</label><input type="password" class="fc" id="usr-pass"></div>
+        <div class="form-group">
+          <label class="fl">Rol</label>
+          <select class="fc" id="usr-rol">
+            <option value="admin">Administrador</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="operador">Operador</option>
+            <option value="viewer">Visualizador</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-usuario')">Cancelar</button>
+      <button class="btn btn-success" onclick="guardarUsuario()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Add Catalog -->
+<div class="modal-overlay hidden" id="modal-quick-cat">
+  <div class="modal modal-xs">
+    <div class="modal-head"><h3 id="qcat-title">Agregar ítem</h3><button class="modal-x" onclick="closeModal('modal-quick-cat')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="fl" id="qcat-label">Valor</label>
+        <input type="text" class="fc" id="qcat-input" placeholder="Ingresá el valor...">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-quick-cat')">Cancelar</button>
+      <button class="btn btn-success" onclick="confirmQuickCat()">+ Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Doble confirmacion PASO 1 -->
+<div class="modal-overlay hidden" id="modal-del-1">
+  <div class="modal modal-xs">
+    <div class="modal-head"><h3 style="color:var(--orange);">⚠️ Primera advertencia</h3><button class="modal-x" onclick="closeModal('modal-del-1')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:14px;margin-bottom:10px;">Estás por eliminar <strong id="del1-label"></strong>.</p>
+      <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius);padding:12px;font-size:13px;color:var(--orange);">Esta acción no puede deshacerse. ¿Continuar?</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-del-1')">Cancelar</button>
+      <button class="btn btn-warning" onclick="delStep2()">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Doble confirmacion PASO 2 -->
+<div class="modal-overlay hidden" id="modal-del-2">
+  <div class="modal modal-xs">
+    <div class="modal-head"><h3 style="color:var(--red);">🚨 Confirmación final</h3><button class="modal-x" onclick="closeModal('modal-del-2')">✕</button></div>
+    <div class="modal-body">
+      <div class="danger-box">
+        <div class="danger-title">⛔ Acción irreversible</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:10px;">Para eliminar <strong id="del2-label" style="color:var(--text);"></strong> escribí <strong style="color:var(--red);">ELIMINAR</strong>:</p>
+        <input type="text" class="confirm-input" id="del-confirm-input" placeholder="ELIMINAR" oninput="checkDelInput()">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-del-2')">Cancelar</button>
+      <button class="btn btn-danger" id="del-final-btn" disabled onclick="execDelete()">🗑 Eliminar definitivamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Personal -->
+<div class="modal-overlay hidden" id="modal-export-per">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3>Exportar Personal</h3><button class="modal-x" onclick="closeModal('modal-export-per')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:8px;" id="export-per-opts">
+        <label style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;border:2px solid transparent;" id="epo-completo" onclick="selExpPer('completo')">
+          <input type="radio" name="epopt" value="completo" checked><div><div style="font-size:13px;font-weight:600;">Listado completo</div><div style="font-size:11px;color:var(--text2);">Todos los agentes</div></div>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;border:2px solid transparent;" id="epo-oficina" onclick="selExpPer('oficina')">
+          <input type="radio" name="epopt" value="oficina"><div><div style="font-size:13px;font-weight:600;">Por Oficina</div><div style="font-size:11px;color:var(--text2);">Filtrá por equipo</div></div>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg3);border-radius:var(--radius);cursor:pointer;border:2px solid transparent;" id="epo-sexo" onclick="selExpPer('sexo')">
+          <input type="radio" name="epopt" value="sexo"><div><div style="font-size:13px;font-weight:600;">Por Sexo</div><div style="font-size:11px;color:var(--text2);">Masculino / Femenino</div></div>
+        </label>
+      </div>
+      <div id="ep-oficina-sel" style="display:none;margin-top:12px;">
+        <div class="form-group"><label class="fl">Oficina</label><select class="fc" id="ep-sel-oficina"></select></div>
+      </div>
+      <div id="ep-sexo-sel" style="display:none;margin-top:12px;">
+        <div class="form-group"><label class="fl">Sexo</label><select class="fc" id="ep-sel-sexo"><option>Masculino</option><option>Femenino</option><option>Otro</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-export-per')">Cancelar</button>
+      <button class="btn btn-success" onclick="ejecutarExportPer()">📄 Generar reporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ============================================================
+//  DATA STORE
+// ============================================================
+var SYS = {
+  name: 'SistemaGestión',
+  initials: 'SG',
+  logo: null
+};
+
+var USERS = [
+  {id:1, user:'olezcano', pass:'policia2026', nombre:'Lezcano', rol:'admin', estado:'activo'},
+  {id:2, user:'DGPC',     pass:'admin',       nombre:'Administrador DGPC', rol:'admin', estado:'activo'}
+];
+
+var ROLES = {
+  admin:      {label:'Administrador', color:'red',    perms:{todo:true}},
+  supervisor: {label:'Supervisor',    color:'orange', perms:{verPersonal:true,editarPersonal:true,verRecargos:true,crearRecargos:true,editarRecargos:true}},
+  operador:   {label:'Operador',      color:'blue',   perms:{verPersonal:true,verRecargos:true,crearRecargos:true}},
+  viewer:     {label:'Visualizador',  color:'gray',   perms:{verPersonal:true,verRecargos:true}}
+};
+
+var CATALOGS = {
+  jerarquias:        ['Comisario','Inspector','Subinspector','Oficial','Suboficial Mayor','Cabo Primero','Cabo','Agente'],
+  funciones:         ['Patrullero','Administrativo','Instructor','Investigador','Custodia','Comunicaciones'],
+  tiposRecargo:      ['Guardia','Patrullaje','Custodia','Apoyo','Emergencia'],
+  dependencias:      ['Comisaria 1a','Comisaria 2a','Delegacion Central'],
+  juzgados:          ['Juzgado Federal N°1','Juzgado Penal N°2','Tribunal Oral N°1'],
+  tiposOficio:       ['Oficio Simple','Oficio Judicial','Exhorto','Carta Rogatoria'],
+  tiposRequerimiento:['Informe','Pericia','Certificado','Autorizacion']
+};
+
+var CATALOG_LABELS = {
+  jerarquias:'Jerarquías', funciones:'Funciones', tiposRecargo:'Tipos de Recargo',
+  dependencias:'Dependencias', juzgados:'Juzgados', tiposOficio:'Tipos de Oficio',
+  tiposRequerimiento:'Tipos de Requerimiento'
+};
+
+var OFICINAS = [];
+var PERSONAL = [];
+var RECARGOS = [];
+
+var currentUser = null;
+var currentEditId = null;
+var currentTab_personal = 'oficinas';
+var currentTab_config = 'identidad';
+var deletePayload = null, deleteLabel = '';
+var currentQuickCatKey = null;
+var currentExpPerMode = 'completo';
+
+// ============================================================
+//  LOGIN
+// ============================================================
+function doLogin(){
+  var u = document.getElementById('login-user').value.trim();
+  var p = document.getElementById('login-pass').value;
+  var found = USERS.find(function(x){ return x.user===u && x.pass===p && x.estado==='activo'; });
+  if(!found){
+    var err=document.getElementById('login-error');
+    err.classList.add('show');
+    setTimeout(function(){err.classList.remove('show');},3000);
+    return;
+  }
+  currentUser = found;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('topbar-username').textContent = found.nombre || found.user;
+  document.getElementById('topbar-role').textContent = ROLES[found.rol]?ROLES[found.rol].label:found.rol;
+  document.getElementById('topbar-avatar').textContent = (found.nombre||found.user).charAt(0).toUpperCase();
+  applySysIdentity();
+  navigate('personal');
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !document.getElementById('login-screen').style.display){
+    doLogin();
+  }
+});
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+// ============================================================
+//  SYSTEM IDENTITY
+// ============================================================
+function applySysIdentity(){
+  document.getElementById('sys-title-tag').textContent = SYS.name;
+  document.getElementById('topbar-sys-name').textContent = SYS.name;
+  document.getElementById('login-sys-name').textContent = SYS.name;
+  var icons = ['topbar-logo-icon','login-logo-icon','cfg-preview-icon'];
+  icons.forEach(function(id){
+    var el=document.getElementById(id);if(!el) return;
+    if(SYS.logo){
+      el.innerHTML='<img src="'+SYS.logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+    } else {
+      el.innerHTML=SYS.initials||SYS.name.substring(0,2).toUpperCase();
+    }
+  });
+}
+function previewIdentity(){
+  var n=document.getElementById('cfg-sys-name').value||'SistemaGestión';
+  var ini=document.getElementById('cfg-sys-initials').value||n.substring(0,2).toUpperCase();
+  document.getElementById('cfg-preview-name').textContent=n;
+  var pi=document.getElementById('cfg-preview-icon');
+  if(SYS.logo) pi.innerHTML='<img src="'+SYS.logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+  else pi.textContent=ini;
+}
+function handleLogo(inp){
+  var file=inp.files[0];if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    SYS.logo=e.target.result;
+    previewIdentity();
+  };
+  reader.readAsDataURL(file);
+}
+function saveIdentity(){
+  SYS.name=document.getElementById('cfg-sys-name').value||'SistemaGestión';
+  SYS.initials=document.getElementById('cfg-sys-initials').value||SYS.name.substring(0,2).toUpperCase();
+  applySysIdentity();
+  showToast('Identidad del sistema actualizada');
+}
+function showToast(msg){
+  var t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;background:#1a2235;border:1px solid #2d3f5e;border-radius:10px;padding:12px 18px;font-size:13px;color:#e2e8f5;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:pgIn .2s ease;';
+  t.textContent='✓ '+msg;
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove();},2800);
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function navigate(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(n){
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').indexOf("'"+page+"'")>-1) n.classList.add('active');
+  });
+  var hdrs={
+    personal:{t:'Nómina de Personal',s:'Gestión de agentes y oficinas'},
+    recargos:{t:'Recargos',s:'Registro de guardias y servicios'},
+    configuracion:{t:'Configuración',s:'Administración del sistema'}
+  };
+  var h=hdrs[page]||{t:page,s:''};
+  document.getElementById('ph-title').textContent=h.t;
+  document.getElementById('ph-sub').textContent=h.s;
+  if(page==='personal') renderPersonalPage();
+  if(page==='recargos') renderRecargos();
+  if(page==='configuracion') renderConfig();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// ============================================================
+//  MODAL HELPERS
+// ============================================================
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+// ============================================================
+//  TABS
+// ============================================================
+function switchPersonalTab(name){
+  currentTab_personal=name;
+  document.querySelectorAll('#personal-tabs .tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('#page-personal .tab-panel').forEach(function(p){p.classList.remove('active');});
+  event.target.classList.add('active');
+  document.getElementById('pt-'+name).classList.add('active');
+  if(name==='oficinas') renderOficinas();
+  if(name==='lista') renderListaGeneral();
+}
+function switchConfigTab(name){
+  currentTab_config=name;
+  document.querySelectorAll('#config-tabs .tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('#page-configuracion .tab-panel').forEach(function(p){p.classList.remove('active');});
+  event.target.classList.add('active');
+  document.getElementById('cfg-'+name).classList.add('active');
+  if(name==='catalogos') renderCatalogos();
+  if(name==='usuarios') renderUsuarios();
+  if(name==='roles') renderRoles();
+  if(name==='identidad'){
+    document.getElementById('cfg-sys-name').value=SYS.name;
+    document.getElementById('cfg-sys-initials').value=SYS.initials;
+    previewIdentity();
+  }
+}
+
+// ============================================================
+//  OFICINAS
+// ============================================================
+function openModalOficina(id){
+  currentEditId=id||null;
+  var of=id?OFICINAS.find(function(o){return o.id===id;}):null;
+  document.getElementById('oficina-modal-title').textContent=of?'Editar Oficina':'Nueva Oficina';
+  document.getElementById('oficina-nombre').value=of?of.name:'';
+  openModal('modal-oficina');
+}
+function guardarOficina(){
+  var name=document.getElementById('oficina-nombre').value.trim();
+  if(!name){alert('El nombre es obligatorio.');return;}
+  if(currentEditId){
+    OFICINAS.find(function(o){return o.id===currentEditId;}).name=name;
+  } else {
+    OFICINAS.push({id:Date.now(),name:name});
+  }
+  closeModal('modal-oficina');
+  renderOficinas();
+  refreshPersonalInModal();
+  refreshRecOficinasSelect();
+}
+
+function renderOficinas(){
+  var grid=document.getElementById('oficinas-grid');
+  var empty=document.getElementById('oficinas-empty');
+  if(!grid) return;
+  if(OFICINAS.length===0){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=OFICINAS.map(function(of){
+    var miembros=PERSONAL.filter(function(p){return p.oficina===of.id;});
+    return '<div class="oficina-card">'
+      +'<div class="oficina-header">'
+      +'<div class="oficina-name">🏢 '+escHtml(of.name)+'<span class="oficina-badge">'+miembros.length+'</span></div>'
+      +'<div class="oficina-actions">'
+      +'<button class="icon-btn" onclick="openModalOficina('+of.id+')" title="Editar nombre">✏️</button>'
+      +'<button class="icon-btn del" onclick="confirmDelete(\'oficina\','+of.id+',\''+escHtml(of.name)+'\')" title="Eliminar oficina">🗑</button>'
+      +'</div>'
+      +'</div>'
+      +'<div class="oficina-body">'
+      +(miembros.length===0?'<div class="oficina-empty">Sin personal asignado</div>':'')
+      +miembros.map(function(p){
+        return '<span class="personal-chip">'
+          +'<span class="chip-jer">'+escHtml(p.jerarquia)+'</span>'
+          +'<span class="chip-name">'+escHtml(p.nombre)+'</span>'
+          +'<button class="chip-del" onclick="quitarDeOficina('+p.id+')" title="Quitar de oficina">✕</button>'
+          +'</span>';
+      }).join('')
+      +'<div class="add-to-oficina">'
+      +'<select class="fc" id="add-per-sel-'+of.id+'" style="font-size:12px;">'
+      +'<option value="">Agregar agente...</option>'
+      +PERSONAL.filter(function(p){return !p.oficina;}).map(function(p){
+        return '<option value="'+p.id+'">'+escHtml(p.nombre)+'</option>';
+      }).join('')
+      +'</select>'
+      +'<button class="btn btn-ghost btn-xs" onclick="asignarAOficina('+of.id+')">Asignar</button>'
+      +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function asignarAOficina(ofId){
+  var sel=document.getElementById('add-per-sel-'+ofId);
+  var perId=parseInt(sel.value);
+  if(!perId) return;
+  var per=PERSONAL.find(function(p){return p.id===perId;});
+  if(per) per.oficina=ofId;
+  renderOficinas();
+}
+function quitarDeOficina(perId){
+  var per=PERSONAL.find(function(p){return p.id===perId;});
+  if(per) per.oficina=null;
+  renderOficinas();
+}
+
+// ============================================================
+//  PERSONAL
+// ============================================================
+function renderPersonalPage(){
+  if(currentTab_personal==='oficinas') renderOficinas();
+  else renderListaGeneral();
+  refreshPersonalInModal();
+  refreshRecOficinasSelect();
+}
+
+function openModalPersonal(id){
+  currentEditId=id||null;
+  var per=id?PERSONAL.find(function(p){return p.id===id;}):null;
+  document.getElementById('per-modal-title').textContent=per?'Editar Agente':'Nuevo Agente';
+  fillSelect('per-jerarquia','jerarquias',true);
+  fillSelect('per-funcion','funciones',true);
+  var ofSel=document.getElementById('per-oficina');
+  ofSel.innerHTML='<option value="">Sin asignar</option>';
+  OFICINAS.forEach(function(o){ofSel.innerHTML+='<option value="'+o.id+'"'+( per&&per.oficina===o.id?' selected':'')+'>'+escHtml(o.name)+'</option>';});
+  if(per){
+    document.getElementById('per-nombre').value=per.nombre;
+    document.getElementById('per-dni').value=per.dni;
+    document.getElementById('per-jerarquia').value=per.jerarquia;
+    document.getElementById('per-sexo').value=per.sexo||'';
+    document.getElementById('per-funcion').value=per.funcion||'';
+    document.getElementById('per-fnac').value=per.fnac||'';
+    document.getElementById('per-obs').value=per.obs||'';
+  } else {
+    ['per-nombre','per-dni','per-obs'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('per-jerarquia').value='';
+    document.getElementById('per-sexo').value='';
+    document.getElementById('per-funcion').value='';
+    document.getElementById('per-fnac').value='';
+  }
+  calcEdadPreview();
+  openModal('modal-personal');
+}
+
+function guardarPersonal(){
+  var nombre=document.getElementById('per-nombre').value.trim();
+  var dni=document.getElementById('per-dni').value.trim();
+  if(!nombre||!dni){alert('Nombre y DNI son obligatorios.');return;}
+  var oficinaSel=document.getElementById('per-oficina').value;
+  var per={
+    id:currentEditId||Date.now(),
+    nombre:nombre, dni:dni,
+    jerarquia:document.getElementById('per-jerarquia').value,
+    sexo:document.getElementById('per-sexo').value,
+    funcion:document.getElementById('per-funcion').value,
+    fnac:document.getElementById('per-fnac').value,
+    oficina:oficinaSel?parseInt(oficinaSel):null,
+    obs:document.getElementById('per-obs').value
+  };
+  if(currentEditId){PERSONAL[PERSONAL.findIndex(function(p){return p.id===currentEditId;})]=per;}
+  else{PERSONAL.push(per);}
+  closeModal('modal-personal');
+  renderPersonalPage();
+  refreshPersonalInModal();
+}
+
+function renderListaGeneral(){
+  var tbody=document.getElementById('tabla-personal');
+  if(!tbody) return;
+  var q=(document.getElementById('search-personal').value||'').toLowerCase();
+  var ofF=document.getElementById('filter-oficina-lista').value;
+  var sexF=document.getElementById('filter-sexo-lista').value;
+  // populate oficina filter
+  var ofSel=document.getElementById('filter-oficina-lista');
+  var prevOf=ofSel.value;
+  ofSel.innerHTML='<option value="">Todas las oficinas</option><option value="__ninguna">Sin asignar</option>';
+  OFICINAS.forEach(function(o){ofSel.innerHTML+='<option value="'+o.id+'"'+( prevOf==o.id?' selected':'')+'>'+escHtml(o.name)+'</option>';});
+  ofF=ofSel.value;
+
+  var data=PERSONAL.filter(function(p){
+    if(q&&(p.nombre+p.dni+p.jerarquia+p.funcion).toLowerCase().indexOf(q)===-1) return false;
+    if(ofF==='__ninguna'&&p.oficina) return false;
+    if(ofF&&ofF!=='__ninguna'&&String(p.oficina)!==ofF) return false;
+    if(sexF&&p.sexo!==sexF) return false;
+    return true;
+  });
+  if(data.length===0){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text2);">No se encontraron registros</td></tr>';return;}
+  tbody.innerHTML=data.map(function(p,i){
+    var of=OFICINAS.find(function(o){return o.id===p.oficina;});
+    var edad=calcEdad(p.fnac);
+    return '<tr>'
+      +'<td>'+(i+1)+'</td>'
+      +'<td><strong>'+escHtml(p.nombre)+'</strong></td>'
+      +'<td><span class="badge badge-blue">'+escHtml(p.jerarquia)+'</span></td>'
+      +'<td>'+p.dni+'</td>'
+      +'<td>'+p.sexo+'</td>'
+      +'<td>'+p.funcion+'</td>'
+      +'<td>'+(edad?edad+' años':'—')+'</td>'
+      +'<td>'+(of?'<span class="badge badge-purple">'+escHtml(of.name)+'</span>':'<span class="badge badge-gray">Sin asignar</span>')+'</td>'
+      +'<td><div class="td-actions">'
+      +'<button class="btn btn-ghost btn-xs" onclick="openModalPersonal('+p.id+')">✏️</button>'
+      +'<button class="btn btn-danger btn-xs" onclick="confirmDelete(\'personal\','+p.id+',\''+escHtml(p.nombre)+'\')">🗑</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function calcEdadPreview(){
+  var fn=document.getElementById('per-fnac').value;
+  document.getElementById('edad-preview').textContent=calcEdad(fn)?(calcEdad(fn)+' años'):'—';
+}
+function calcEdad(fn){
+  if(!fn) return null;
+  var hoy=new Date(),nac=new Date(fn),e=hoy.getFullYear()-nac.getFullYear();
+  if(hoy.getMonth()-nac.getMonth()<0||(hoy.getMonth()-nac.getMonth()===0&&hoy.getDate()<nac.getDate())) e--;
+  return e>0?e:null;
+}
+
+function refreshPersonalInModal(){
+  var ofSel=document.getElementById('per-oficina');
+  if(!ofSel) return;
+  ofSel.innerHTML='<option value="">Sin asignar</option>';
+  OFICINAS.forEach(function(o){ofSel.innerHTML+='<option value="'+o.id+'">'+escHtml(o.name)+'</option>';});
+}
+
+// ============================================================
+//  RECARGOS
+// ============================================================
+function openModalRecargo(id){
+  currentEditId=id||null;
+  var rec=id?RECARGOS.find(function(r){return r.id===id;}):null;
+  document.getElementById('rec-modal-title').textContent=rec?'Editar Recargo':'Nuevo Recargo';
+  fillSelect('rec-tipo','tiposRecargo',true);
+  // oficinas
+  var ofSel=document.getElementById('rec-oficina');
+  ofSel.innerHTML='<option value="">Todas las oficinas</option>';
+  OFICINAS.forEach(function(o){ofSel.innerHTML+='<option value="'+o.id+'"'+(rec&&String(rec.oficina)===String(o.id)?' selected':'')+'>'+escHtml(o.name)+'</option>';});
+  document.getElementById('rec-fecha').value=rec?rec.fecha:todayStr();
+  document.getElementById('rec-hora').value=rec?rec.hora:'';
+  document.getElementById('rec-tipo').value=rec?rec.tipo:'';
+  document.getElementById('rec-obs').value=rec?rec.obs:'';
+  refreshRecPersonalSelect();
+  if(rec&&rec.personal){
+    var sel=document.getElementById('rec-personal');
+    Array.from(sel.options).forEach(function(o){o.selected=rec.personal.indexOf(parseInt(o.value))>-1||rec.personal.indexOf(o.value)>-1;});
+  }
+  openModal('modal-recargo');
+}
+
+function refreshRecPersonalSelect(){
+  var ofId=document.getElementById('rec-oficina').value;
+  var sel=document.getElementById('rec-personal');
+  sel.innerHTML='';
+  var pool=ofId?PERSONAL.filter(function(p){return String(p.oficina)===ofId;}):PERSONAL;
+  pool.forEach(function(p){
+    sel.innerHTML+='<option value="'+p.id+'">'+escHtml(p.nombre)+' ('+escHtml(p.jerarquia)+')</option>';
+  });
+}
+function refreshRecOficinasSelect(){
+  var fof=document.getElementById('filter-oficina-recargo');
+  if(!fof) return;
+  var prev=fof.value;
+  fof.innerHTML='<option value="">Todas las oficinas</option>';
+  OFICINAS.forEach(function(o){fof.innerHTML+='<option value="'+o.id+'"'+(prev===String(o.id)?' selected':'')+'>'+escHtml(o.name)+'</option>';});
+  var rt=document.getElementById('filter-tipo-recargo');
+  if(!rt) return;
+  var prevT=rt.value;
+  rt.innerHTML='<option value="">Todos los tipos</option>';
+  CATALOGS.tiposRecargo.forEach(function(t){rt.innerHTML+='<option'+(prevT===t?' selected':'')+'>'+t+'</option>';});
+}
+
+function guardarRecargo(){
+  var fecha=document.getElementById('rec-fecha').value;
+  if(!fecha){alert('La fecha es obligatoria.');return;}
+  var sel=document.getElementById('rec-personal');
+  var personal=Array.from(sel.selectedOptions).map(function(o){return parseInt(o.value);});
+  var personalNames=Array.from(sel.selectedOptions).map(function(o){return o.text;});
+  var ofId=document.getElementById('rec-oficina').value;
+  var rec={
+    id:currentEditId||Date.now(),
+    fecha:fecha, hora:document.getElementById('rec-hora').value,
+    tipo:document.getElementById('rec-tipo').value,
+    oficina:ofId?parseInt(ofId):null,
+    personal:personal, personalNames:personalNames,
+    obs:document.getElementById('rec-obs').value
+  };
+  if(currentEditId){RECARGOS[RECARGOS.findIndex(function(r){return r.id===currentEditId;})]=rec;}
+  else{RECARGOS.push(rec);}
+  closeModal('modal-recargo');
+  renderRecargos();
+}
+
+function renderRecargos(){
+  refreshRecOficinasSelect();
+  var tbody=document.getElementById('tabla-recargos');
+  if(!tbody) return;
+  var q=(document.getElementById('search-recargos').value||'').toLowerCase();
+  var tipoF=document.getElementById('filter-tipo-recargo').value;
+  var ofF=document.getElementById('filter-oficina-recargo').value;
+  var mesF=document.getElementById('filter-mes-recargo').value;
+  var data=RECARGOS.filter(function(r){
+    if(q&&(r.tipo+r.personalNames.join(' ')).toLowerCase().indexOf(q)===-1) return false;
+    if(tipoF&&r.tipo!==tipoF) return false;
+    if(ofF&&String(r.oficina)!==ofF) return false;
+    if(mesF&&r.fecha.substring(0,7)!==mesF) return false;
+    return true;
+  }).sort(function(a,b){return b.fecha.localeCompare(a.fecha);});
+  if(data.length===0){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text2);">No hay recargos</td></tr>';return;}
+  tbody.innerHTML=data.map(function(r){
+    var of=OFICINAS.find(function(o){return o.id===r.oficina;});
+    return '<tr>'
+      +'<td>'+formatDate(r.fecha)+'</td>'
+      +'<td>'+r.hora+'</td>'
+      +'<td><span class="badge badge-orange">'+r.tipo+'</span></td>'
+      +'<td>'+(of?'<span class="badge badge-purple">'+escHtml(of.name)+'</span>':'—')+'</td>'
+      +'<td style="font-size:12px;">'+r.personalNames.join(', ')+'</td>'
+      +'<td><div class="td-actions">'
+      +'<button class="btn btn-ghost btn-xs" onclick="openModalRecargo('+r.id+')">✏️</button>'
+      +'<button class="btn btn-danger btn-xs" onclick="confirmDelete(\'recargo\','+r.id+',\'Recargo '+formatDate(r.fecha)+'\')">🗑</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+
+// ============================================================
+//  CATALOGOS
+// ============================================================
+function renderCatalogos(){
+  var c=document.getElementById('catalogs-container');
+  if(!c) return;
+  c.innerHTML=Object.keys(CATALOGS).map(function(key){
+    return '<div class="config-section">'
+      +'<div class="config-section-head">'
+      +'<span class="config-section-title">'+CATALOG_LABELS[key]+'</span>'
+      +'</div>'
+      +'<div class="config-section-body">'
+      +'<div class="catalog-list" id="cat-'+key+'"></div>'
+      +'<div class="catalog-add-row">'
+      +'<input type="text" class="fc" id="cat-input-'+key+'" placeholder="Agregar nuevo...">'
+      +'<button class="btn btn-ghost btn-sm" onclick="addCatalogItem(\''+key+'\')">+ Agregar</button>'
+      +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+  Object.keys(CATALOGS).forEach(function(key){ renderCatList(key); });
+}
+function renderCatList(key){
+  var el=document.getElementById('cat-'+key);
+  if(!el) return;
+  if(CATALOGS[key].length===0){el.innerHTML='<span style="font-size:12px;color:var(--text2);">Sin ítems</span>';return;}
+  el.innerHTML=CATALOGS[key].map(function(item,i){
+    return '<span class="catalog-item">'+escHtml(item)+'<button class="catalog-del" onclick="removeCatalogItem(\''+key+'\','+i+')">✕</button></span>';
+  }).join('');
+}
+function addCatalogItem(key){
+  var inp=document.getElementById('cat-input-'+key);
+  var val=inp.value.trim();
+  if(!val) return;
+  if(CATALOGS[key].indexOf(val)===-1) CATALOGS[key].push(val);
+  inp.value='';
+  renderCatList(key);
+  refreshAllSelects();
+}
+function removeCatalogItem(key,idx){
+  CATALOGS[key].splice(idx,1);
+  renderCatList(key);
+  refreshAllSelects();
+}
+function refreshAllSelects(){
+  fillSelect('per-jerarquia','jerarquias',true);
+  fillSelect('per-funcion','funciones',true);
+  fillSelect('rec-tipo','tiposRecargo',true);
+}
+function fillSelect(selectId,catKey,addEmpty){
+  var sel=document.getElementById(selectId);if(!sel) return;
+  var prev=sel.value;
+  sel.innerHTML=addEmpty?'<option value="">Seleccionar...</option>':'';
+  (CATALOGS[catKey]||[]).forEach(function(item){sel.innerHTML+='<option value="'+item+'">'+escHtml(item)+'</option>';});
+  if(prev) sel.value=prev;
+}
+
+// Quick add catalog from modal
+function quickAddCatalog(catKey){
+  currentQuickCatKey=catKey;
+  var labels={jerarquias:'Jerarquía',funciones:'Función',tiposRecargo:'Tipo de Recargo'};
+  document.getElementById('qcat-title').textContent='Agregar '+labels[catKey];
+  document.getElementById('qcat-label').textContent=labels[catKey];
+  document.getElementById('qcat-input').value='';
+  openModal('modal-quick-cat');
+}
+function confirmQuickCat(){
+  var val=document.getElementById('qcat-input').value.trim();
+  if(!val){return;}
+  if(CATALOGS[currentQuickCatKey].indexOf(val)===-1) CATALOGS[currentQuickCatKey].push(val);
+  closeModal('modal-quick-cat');
+  refreshAllSelects();
+  renderCatList(currentQuickCatKey);
+}
+
+// ============================================================
+//  USUARIOS
+// ============================================================
+function openModalUsuario(id){
+  currentEditId=id||null;
+  var usr=id?USERS.find(function(u){return u.id===id;}):null;
+  document.getElementById('usr-modal-title').textContent=usr?'Editar Usuario':'Nuevo Usuario';
+  document.getElementById('usr-user').value=usr?usr.user:'';
+  document.getElementById('usr-nombre').value=usr?usr.nombre:'';
+  document.getElementById('usr-pass').value='';
+  document.getElementById('usr-rol').value=usr?usr.rol:'operador';
+  openModal('modal-usuario');
+}
+function guardarUsuario(){
+  var user=document.getElementById('usr-user').value.trim();
+  if(!user){alert('El usuario es obligatorio.');return;}
+  var pass=document.getElementById('usr-pass').value;
+  var usr={
+    id:currentEditId||Date.now(),
+    user:user, nombre:document.getElementById('usr-nombre').value,
+    pass:pass||( currentEditId?USERS.find(function(u){return u.id===currentEditId;}).pass:''),
+    rol:document.getElementById('usr-rol').value, estado:'activo'
+  };
+  if(currentEditId){USERS[USERS.findIndex(function(u){return u.id===currentEditId;})]=usr;}
+  else{USERS.push(usr);}
+  closeModal('modal-usuario');
+  renderUsuarios();
+}
+function renderUsuarios(){
+  var tbody=document.getElementById('tabla-usuarios');
+  if(!tbody) return;
+  tbody.innerHTML=USERS.map(function(u){
+    var rol=ROLES[u.rol]||{label:u.rol,color:'gray'};
+    return '<tr>'
+      +'<td><strong>'+escHtml(u.user)+'</strong></td>'
+      +'<td>'+escHtml(u.nombre)+'</td>'
+      +'<td><span class="badge badge-'+rol.color+'">'+rol.label+'</span></td>'
+      +'<td><span class="badge '+(u.estado==='activo'?'badge-green':'badge-red')+'">'+u.estado+'</span></td>'
+      +'<td><div class="td-actions">'
+      +'<button class="btn btn-ghost btn-xs" onclick="openModalUsuario('+u.id+')">✏️</button>'
+      +'<button class="btn btn-ghost btn-xs" onclick="toggleUser('+u.id+')">⏸</button>'
+      +'<button class="btn btn-danger btn-xs" onclick="confirmDelete(\'usuario\','+u.id+',\''+escHtml(u.user)+'\')">🗑</button>'
+      +'</div></td>'
+      +'</tr>';
+  }).join('');
+}
+function toggleUser(id){
+  var u=USERS.find(function(x){return x.id===id;});
+  if(u) u.estado=u.estado==='activo'?'inactivo':'activo';
+  renderUsuarios();
+}
+
+// ============================================================
+//  ROLES
+// ============================================================
+function renderRoles(){
+  var c=document.getElementById('roles-container');
+  if(!c) return;
+  var allPerms=['verPersonal','editarPersonal','eliminarPersonal','verRecargos','crearRecargos','editarRecargos','eliminarRecargos','verConfig','editarConfig','gestionarUsuarios'];
+  var permLabels={verPersonal:'Ver Personal',editarPersonal:'Editar Personal',eliminarPersonal:'Eliminar Personal',verRecargos:'Ver Recargos',crearRecargos:'Crear Recargos',editarRecargos:'Editar Recargos',eliminarRecargos:'Eliminar Recargos',verConfig:'Ver Configuración',editarConfig:'Editar Configuración',gestionarUsuarios:'Gestionar Usuarios'};
+  c.innerHTML=Object.keys(ROLES).map(function(key){
+    var rol=ROLES[key];
+    return '<div class="config-section" style="margin-bottom:16px;">'
+      +'<div class="config-section-head"><span class="config-section-title"><span class="badge badge-'+rol.color+'" style="margin-right:8px;">'+rol.label+'</span></span>'
+      +'<button class="btn btn-ghost btn-xs" onclick="saveRolPerms(\''+key+'\')">💾 Guardar</button>'
+      +'</div>'
+      +'<div class="config-section-body">'
+      +(rol.perms.todo?'<span style="color:var(--green);font-size:13px;">✓ Acceso completo (rol administrador)</span>':
+        '<div class="perms-grid">'+allPerms.map(function(pk){
+          var chk=rol.perms[pk]?'checked':'';
+          return '<div class="perm-item"><label class="toggle"><input type="checkbox" id="perm-'+key+'-'+pk+'" '+chk+'><span class="toggler"></span></label><span>'+permLabels[pk]+'</span></div>';
+        }).join('')+'</div>')
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+function saveRolPerms(rolKey){
+  var rol=ROLES[rolKey];
+  if(rol.perms.todo){showToast('Rol administrador: acceso completo siempre activo');return;}
+  var allPerms=['verPersonal','editarPersonal','eliminarPersonal','verRecargos','crearRecargos','editarRecargos','eliminarRecargos','verConfig','editarConfig','gestionarUsuarios'];
+  allPerms.forEach(function(pk){
+    var el=document.getElementById('perm-'+rolKey+'-'+pk);
+    if(el) rol.perms[pk]=el.checked;
+  });
+  showToast('Permisos actualizados para '+rol.label);
+}
+
+// ============================================================
+//  CONFIG
+// ============================================================
+function renderConfig(){
+  if(currentTab_config==='identidad'){
+    document.getElementById('cfg-sys-name').value=SYS.name;
+    document.getElementById('cfg-sys-initials').value=SYS.initials;
+    previewIdentity();
+  }
+  if(currentTab_config==='catalogos') renderCatalogos();
+  if(currentTab_config==='usuarios') renderUsuarios();
+  if(currentTab_config==='roles') renderRoles();
+}
+
+// ============================================================
+//  DOBLE CONFIRMACION
+// ============================================================
+function confirmDelete(type,id,label){
+  deletePayload={type:type,id:id};
+  deleteLabel=label;
+  document.getElementById('del1-label').textContent='"'+label+'"';
+  closeModal('modal-del-2');
+  openModal('modal-del-1');
+}
+function delStep2(){
+  closeModal('modal-del-1');
+  document.getElementById('del2-label').textContent='"'+deleteLabel+'"';
+  document.getElementById('del-confirm-input').value='';
+  document.getElementById('del-final-btn').disabled=true;
+  openModal('modal-del-2');
+}
+function checkDelInput(){
+  document.getElementById('del-final-btn').disabled=(document.getElementById('del-confirm-input').value!=='ELIMINAR');
+}
+function execDelete(){
+  var p=deletePayload;
+  closeModal('modal-del-2');
+  if(!p) return;
+  if(p.type==='personal'){PERSONAL=PERSONAL.filter(function(x){return x.id!==p.id;});renderPersonalPage();}
+  else if(p.type==='oficina'){
+    PERSONAL.forEach(function(per){if(per.oficina===p.id) per.oficina=null;});
+    OFICINAS=OFICINAS.filter(function(o){return o.id!==p.id;});
+    renderOficinas();
+  }
+  else if(p.type==='recargo'){RECARGOS=RECARGOS.filter(function(r){return r.id!==p.id;});renderRecargos();}
+  else if(p.type==='usuario'){USERS=USERS.filter(function(u){return u.id!==p.id;});renderUsuarios();}
+  showToast('Registro eliminado');
+  deletePayload=null;
+}
+
+// ============================================================
+//  EXPORT / REPORTES
+// ============================================================
+function openExportPersonal(){
+  var epSel=document.getElementById('ep-sel-oficina');
+  epSel.innerHTML='<option value="">Seleccionar...</option>';
+  OFICINAS.forEach(function(o){epSel.innerHTML+='<option value="'+o.id+'">'+escHtml(o.name)+'</option>';});
+  selExpPer('completo');
+  openModal('modal-export-per');
+}
+function selExpPer(mode){
+  currentExpPerMode=mode;
+  ['completo','oficina','sexo'].forEach(function(m){
+    var el=document.getElementById('epo-'+m);
+    if(el) el.style.borderColor=(m===mode?'var(--accent)':'transparent');
+  });
+  document.getElementById('ep-oficina-sel').style.display=mode==='oficina'?'block':'none';
+  document.getElementById('ep-sexo-sel').style.display=mode==='sexo'?'block':'none';
+}
+function ejecutarExportPer(){
+  var data,titulo;
+  if(currentExpPerMode==='completo'){data=PERSONAL;titulo='Nómina Completa';}
+  else if(currentExpPerMode==='oficina'){
+    var ofId=parseInt(document.getElementById('ep-sel-oficina').value);
+    var of=OFICINAS.find(function(o){return o.id===ofId;});
+    data=PERSONAL.filter(function(p){return p.oficina===ofId;});
+    titulo='Oficina: '+(of?of.name:'—');
+  } else {
+    var sexo=document.getElementById('ep-sel-sexo').value;
+    data=PERSONAL.filter(function(p){return p.sexo===sexo;});
+    titulo='Personal — '+sexo;
+  }
+  closeModal('modal-export-per');
+  printPersonalReport(data,titulo);
+}
+
+function reporteOficinas(){
+  var html=buildReportHead('Reporte por Oficinas','Reporte por Oficinas');
+  OFICINAS.forEach(function(of){
+    var miembros=PERSONAL.filter(function(p){return p.oficina===of.id;});
+    html+='<h3 style="margin:20px 0 8px;font-size:14px;">🏢 '+of.name+' ('+miembros.length+' agentes)</h3>';
+    if(miembros.length===0){html+='<p style="color:#666;font-size:12px;">Sin personal asignado</p>';return;}
+    html+='<table border="1" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">'
+      +'<thead><tr style="background:#e8f4fd;"><th>Apellido y Nombre</th><th>Jerarquía</th><th>DNI</th><th>Sexo</th><th>Función</th><th>Edad</th></tr></thead><tbody>'
+      +miembros.map(function(p){return '<tr><td>'+p.nombre+'</td><td>'+p.jerarquia+'</td><td>'+p.dni+'</td><td>'+p.sexo+'</td><td>'+p.funcion+'</td><td>'+(calcEdad(p.fnac)||'—')+'</td></tr>';}).join('')
+      +'</tbody></table>';
+  });
+  var sinOf=PERSONAL.filter(function(p){return !p.oficina;});
+  if(sinOf.length>0){
+    html+='<h3 style="margin:20px 0 8px;font-size:14px;">Sin asignar ('+sinOf.length+')</h3>'
+      +'<table border="1" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:12px;">'
+      +'<thead><tr style="background:#e8f4fd;"><th>Apellido y Nombre</th><th>Jerarquía</th><th>DNI</th><th>Función</th></tr></thead><tbody>'
+      +sinOf.map(function(p){return '<tr><td>'+p.nombre+'</td><td>'+p.jerarquia+'</td><td>'+p.dni+'</td><td>'+p.funcion+'</td></tr>';}).join('')
+      +'</tbody></table>';
+  }
+  printReport(html);
+}
+
+function printPersonalReport(data,titulo){
+  var html=buildReportHead('Nómina de Personal',titulo)
+    +'<table border="1" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:12px;">'
+    +'<thead><tr style="background:#e8f4fd;"><th>N°</th><th>Apellido y Nombre</th><th>Jerarquía</th><th>DNI</th><th>Sexo</th><th>Función</th><th>Edad</th><th>Oficina</th></tr></thead>'
+    +'<tbody>'+data.map(function(p,i){
+      var of=OFICINAS.find(function(o){return o.id===p.oficina;});
+      return '<tr><td>'+(i+1)+'</td><td>'+p.nombre+'</td><td>'+p.jerarquia+'</td><td>'+p.dni+'</td><td>'+p.sexo+'</td><td>'+p.funcion+'</td><td>'+(calcEdad(p.fnac)||'—')+'</td><td>'+(of?of.name:'Sin asignar')+'</td></tr>';
+    }).join('')+'</tbody></table>'
+    +'<p style="margin-top:14px;font-size:12px;color:#666;"><strong>Total: '+data.length+' agente'+(data.length!==1?'s':'')+'</strong></p>';
+  printReport(html);
+}
+
+function exportarRecargos(){
+  var mesF=document.getElementById('filter-mes-recargo').value;
+  var tipoF=document.getElementById('filter-tipo-recargo').value;
+  var data=RECARGOS.filter(function(r){
+    if(tipoF&&r.tipo!==tipoF) return false;
+    if(mesF&&r.fecha.substring(0,7)!==mesF) return false;
+    return true;
+  }).sort(function(a,b){return a.fecha.localeCompare(b.fecha);});
+  var sub='Recargos'+(mesF?' — '+mesF:'')+(tipoF?' — '+tipoF:'');
+  var html=buildReportHead('Reporte de Recargos',sub)
+    +'<table border="1" cellpadding="7" style="width:100%;border-collapse:collapse;font-size:12px;">'
+    +'<thead><tr style="background:#e8f4fd;"><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Oficina</th><th>Personal Designado</th><th>Observaciones</th></tr></thead>'
+    +'<tbody>'+data.map(function(r){
+      var of=OFICINAS.find(function(o){return o.id===r.oficina;});
+      return '<tr><td>'+formatDate(r.fecha)+'</td><td>'+r.hora+'</td><td>'+r.tipo+'</td><td>'+(of?of.name:'—')+'</td><td>'+r.personalNames.join(', ')+'</td><td>'+r.obs+'</td></tr>';
+    }).join('')+'</tbody></table>'
+    +'<p style="margin-top:14px;font-size:12px;color:#666;"><strong>Total: '+data.length+' recargo'+(data.length!==1?'s':'')+'</strong></p>';
+  printReport(html);
+}
+
+function buildReportHead(title,subtitle){
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+title+'</title>'
+    +'<style>body{font-family:Arial,sans-serif;padding:24px;color:#000;}h1{font-size:18px;margin:0;}h2{font-size:13px;color:#555;font-weight:normal;margin:2px 0 0;}h3{font-size:13px;margin-top:12px;}th{text-align:left;background:#f5f5f5;}td,th{border:1px solid #ccc;padding:6px 10px;}table{width:100%;border-collapse:collapse;}.hdr{display:flex;justify-content:space-between;border-bottom:3px solid #2563eb;padding-bottom:12px;margin-bottom:16px;}.logo{font-size:24px;font-weight:900;color:#2563eb;letter-spacing:-1px;}@media print{body{padding:12px;}}</style>'
+    +'</head><body><div class="hdr"><div><div class="logo">'+SYS.name+'</div><h1>'+title+'</h1><h2>'+subtitle+'</h2></div>'
+    +'<div style="text-align:right;font-size:11px;color:#777;">'+new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+}
+function printReport(html){
+  var w=window.open('','_blank','width=980,height=740');
+  w.document.write(html+'</body></html>');
+  w.document.close();
+  setTimeout(function(){w.print();},600);
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function formatDate(d){if(!d) return '—';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function escHtml(s){if(!s) return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ============================================================
+//  SEED DATA
+// ============================================================
+(function seedData(){
+  OFICINAS.push({id:101,name:'Guardia Central'});
+  OFICINAS.push({id:102,name:'Patrulla Norte'});
+  OFICINAS.push({id:103,name:'Administración'});
+
+  PERSONAL.push({id:201,nombre:'GARCIA, Juan Carlos',dni:'28456123',jerarquia:'Cabo Primero',sexo:'Masculino',funcion:'Patrullero',fnac:'1985-06-15',oficina:101,obs:''});
+  PERSONAL.push({id:202,nombre:'LOPEZ, Maria Elena',dni:'32789456',jerarquia:'Sargento',sexo:'Femenino',funcion:'Administrativo',fnac:'1990-11-03',oficina:103,obs:''});
+  PERSONAL.push({id:203,nombre:'MARTINEZ, Carlos Alberto',dni:'25123789',jerarquia:'Agente',sexo:'Masculino',funcion:'Patrullero',fnac:'1992-03-22',oficina:102,obs:''});
+  PERSONAL.push({id:204,nombre:'RODRIGUEZ, Ana Paula',dni:'35678901',jerarquia:'Oficial',sexo:'Femenino',funcion:'Investigador',fnac:'1988-09-10',oficina:101,obs:''});
+
+  RECARGOS.push({id:301,fecha:'2025-07-01',hora:'20:00',tipo:'Guardia',oficina:101,personal:[201,204],personalNames:['GARCIA, Juan Carlos (Cabo Primero)','RODRIGUEZ, Ana Paula (Oficial)'],obs:''});
+  RECARGOS.push({id:302,fecha:'2025-07-05',hora:'08:00',tipo:'Patrullaje',oficina:102,personal:[203],personalNames:['MARTINEZ, Carlos Alberto (Agente)'],obs:'Refuerzo nocturno'});
+})();
+</script>
+</body>
+</html>
